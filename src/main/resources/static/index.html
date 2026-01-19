@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Make Payment</title>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <style>
+        body{
+          margin:0;
+          height:100vh;
+          display:flex;
+          justify-content:center;
+          align-items:center;
+          background:linear-gradient(135deg,#6b7cff,#7c5cc4);
+          font-family:'Segoe UI',sans-serif;
+        }
+
+        .card{
+          background:#fff;
+          width:360px;
+          padding:25px;
+          border-radius:15px;
+          box-shadow:0 20px 40px rgba(0,0,0,.2);
+        }
+
+        h2{text-align:center;margin-bottom:5px;}
+        .sub{text-align:center;font-size:13px;color:#777;margin-bottom:20px;}
+
+        input{
+          width:100%;
+          padding:12px;
+          border-radius:8px;
+          border:1px solid #ddd;
+          margin-bottom:8px;
+          font-size:14px;
+        }
+
+        .error{
+          color:red;
+          font-size:12px;
+          margin-bottom:8px;
+          display:none;
+        }
+
+        .amount-box{
+          display:flex;
+          align-items:center;
+          border:1px solid #ddd;
+          border-radius:8px;
+          padding:12px;
+          margin-bottom:10px;
+        }
+        .amount-box span{font-size:20px;margin-right:5px;}
+        .amount-box input{border:none;outline:none;margin:0;}
+
+        .quick{
+          display:grid;
+          grid-template-columns:repeat(3,1fr);
+          gap:10px;
+          margin-bottom:15px;
+        }
+        .quick button{
+          padding:10px;
+          border:1px solid #ddd;
+          background:#fff;
+          border-radius:8px;
+          cursor:pointer;
+        }
+
+        .methods{
+          display:grid;
+          grid-template-columns:1fr 1fr;
+          gap:10px;
+          margin-bottom:10px;
+        }
+        .methods div{
+          border:1px dashed #bbb;
+          border-radius:10px;
+          padding:12px;
+          text-align:center;
+          font-size:14px;
+          color:#444;
+        }
+
+        .paybtn{
+          background:linear-gradient(135deg,#6b7cff,#7c5cc4);
+          color:white;
+          border:none;
+          width:100%;
+          padding:14px;
+          border-radius:10px;
+          font-size:16px;
+          cursor:pointer;
+        }
+
+        .footer{
+          text-align:center;
+          font-size:12px;
+          margin-top:10px;
+          color:#666;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Make Payment</h2>
+    <div class="sub">Enter details and proceed to payment</div>
+
+    <!-- Mandatory fields -->
+    <input id="name" placeholder="Full Name *">
+    <div id="nameErr" class="error">Name is required</div>
+
+    <input id="mobile" placeholder="Phone Number *">
+    <div id="mobileErr" class="error">Valid mobile number required</div>
+
+    <input id="email" placeholder="Email Address *">
+    <div id="emailErr" class="error">Valid email required</div>
+
+    <!-- Amount -->
+    <div class="amount-box">
+        <span>₹</span>
+        <input id="amount" value="100">
+    </div>
+
+    <div class="quick">
+        <button onclick="setAmount(100)">₹100</button>
+        <button onclick="setAmount(500)">₹500</button>
+        <button onclick="setAmount(1000)">₹1000</button>
+        <button onclick="setAmount(2000)">₹2000</button>
+        <button onclick="setAmount(5000)">₹5000</button>
+        <button onclick="setAmount(10000)">₹10000</button>
+    </div>
+
+    <!-- Payment options info -->
+    <div class="sub">Supported Payment Methods</div>
+    <div class="methods">
+        <div>📱 UPI</div>
+        <div>💳 Credit / Debit Card</div>
+        <div>🏦 Net Banking</div>
+        <div>👛 Wallets</div>
+    </div>
+
+    <button class="paybtn" onclick="pay()">Pay Now</button>
+
+    <div class="footer">🔒 Secure payment powered by Razorpay</div>
+</div>
+
+<script>
+    function setAmount(val){
+      document.getElementById("amount").value = val;
+    }
+
+    function pay(){
+      // reset errors
+      document.querySelectorAll('.error').forEach(e=>e.style.display="none");
+
+      let name = document.getElementById("name").value.trim();
+      let mobile = document.getElementById("mobile").value.trim();
+      let email = document.getElementById("email").value.trim();
+      let amount = document.getElementById("amount").value;
+
+      let valid = true;
+
+      if(!name){
+        document.getElementById("nameErr").style.display="block";
+        valid=false;
+      }
+      if(!/^[6-9]\d{9}$/.test(mobile)){
+        document.getElementById("mobileErr").style.display="block";
+        valid=false;
+      }
+      if(!/^\S+@\S+\.\S+$/.test(email)){
+        document.getElementById("emailErr").style.display="block";
+        valid=false;
+      }
+
+      if(!valid) return;
+
+      const data = {
+        name: name,
+        mobileNumber: mobile,
+        email: email,
+        amount: amount
+      };
+
+      fetch("/api/payment/createorder",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(data)
+      })
+      .then(res=>res.json())
+      .then(order=>{
+        new Razorpay({
+          key: order.razorpayKey,
+          amount: order.amount * 100,
+          currency: "INR",
+          order_id: order.orderId,
+          name: "Payments",
+          prefill:{
+            name: order.name,
+            email: order.email,
+            contact: order.mobile
+          },
+       handler: function (response) {
+
+      const paymentData = {
+        razorpayPaymentId: response.razorpay_payment_id,
+        razorpayOrderId: response.razorpay_order_id,
+        razorpaySignature: response.razorpay_signature
+      };
+
+      fetch("/api/payment/verify", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify(paymentData)
+      })
+      .then(res => res.json())
+      .then(result => {
+        if(result.status === "SUCCESS"){
+          window.location.href = "/success.html";
+        } else {
+          window.location.href = "/failure.html";
+        }
+      })
+      .catch(() => {
+        window.location.href = "/failure.html";
+      });
+    }
+        }).open();
+      });
+    }
+</script>
+
+</body>
+</html>

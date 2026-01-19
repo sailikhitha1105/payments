@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Payment Successful</title>
+  <style>
+    body{
+      background:#f0fff4;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      font-family:Segoe UI;
+    }
+    .card{
+      background:white;
+      padding:40px;
+      border-radius:12px;
+      text-align:center;
+      box-shadow:0 10px 30px rgba(0,0,0,.1);
+    }
+    h1{color:#2e7d32;}
+    p{color:#555;}
+    button{
+      margin-top:20px;
+      padding:10px 20px;
+      border:none;
+      background:#2e7d32;
+      color:white;
+      border-radius:6px;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Payment Successful</h1>
+  <p>Thank you! Your payment has been processed successfully.</p>
+  <button onclick="goHome()">Make Another Payment</button>
+</div>
+
+<script>
+  function goHome(){
+    window.location.href="/payment.html";
+  }
+</script>
+
+</body>
+</html>

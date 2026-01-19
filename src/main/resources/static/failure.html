@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Payment Failed</title>
+  <style>
+    body{
+      background:#fff5f5;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      font-family:Segoe UI;
+    }
+    .card{
+      background:white;
+      padding:40px;
+      border-radius:12px;
+      text-align:center;
+      box-shadow:0 10px 30px rgba(0,0,0,.1);
+    }
+    h1{color:#c62828;}
+    p{color:#555;}
+    button{
+      margin-top:20px;
+      padding:10px 20px;
+      border:none;
+      background:#c62828;
+      color:white;
+      border-radius:6px;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>❌ Payment Failed</h1>
+  <p>Your payment could not be completed.<br>Please try again.</p>
+  <button onclick="retry()">Retry Payment</button>
+</div>
+
+<script>
+  function retry(){
+    window.location.href="/payment.html";
+  }
+</script>
+
+</body>
+</html>
