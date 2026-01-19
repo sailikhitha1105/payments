@@ -41,6 +41,7 @@ public class PaymentService
 
     public CreateOrderResponseDto createOrder(CreateOrderInputDto createOrderInputDto) throws RazorpayException
     {
+        LOG.info("Creating order for amount: {},with name: {}, email: {}, mobile: {}", createOrderInputDto.getAmount(), createOrderInputDto.getName(), createOrderInputDto.getEmail(), createOrderInputDto.getMobileNumber());
         RazorpayClient razorpayClient = new RazorpayClient(keyId, secret);
         JSONObject orderRequest = new JSONObject();
         orderRequest.put("amount", createOrderInputDto.getAmount() * 100);
@@ -88,10 +89,12 @@ public class PaymentService
         {
             paymentDetails.setPaymentStatus(PaymentStatus.PAYMENT_SUCCESS.displayCode);
             paymentDetailsRepo.save(paymentDetails);
+            LOG.info("Payment verified successfully for orderId: {}", request.getRazorpayOrderId());
             return Map.of("status", "SUCCESS");
         }
         paymentDetails.setPaymentStatus(PaymentStatus.PAYMENT_FAILED.displayCode);
         paymentDetailsRepo.save(paymentDetails);
+        LOG.error("Payment verification failed for orderId: {}", request.getRazorpayOrderId());
         return Map.of("status", "SIGNATURE_INVALID");
     }
 
